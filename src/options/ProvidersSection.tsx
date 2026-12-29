@@ -406,7 +406,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 /**
  * One provider in the list: its name and kind, Test models (for all its models) and a bin, then its name, key and
  * address as compact lines, and its models as chips that show a remove icon on hover. Saving a key lists the provider's
- * models, so a key the provider refuses shows at once; Ollama and LM Studio, which take no key, list on List models.
+ * models, so a key the provider refuses shows at once; Ollama, which takes no key, lists on List models.
  */
 function ProviderItem({ provider }: { provider: ProviderConfig }) {
   const keys = useStorage(keysStorage, EMPTY_KEYS);
@@ -539,7 +539,7 @@ function ProviderItem({ provider }: { provider: ProviderConfig }) {
             onSave={value => void updateProvider(provider.id, { name: value })}
           />
         </Line>
-        {provider.kind !== 'ollama' && provider.kind !== 'lmstudio' ? (
+        {provider.kind !== 'ollama' ? (
           <Line label={keyLabel}>
             <KeyField
               label={keyLabel}

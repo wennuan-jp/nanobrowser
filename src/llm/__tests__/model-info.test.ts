@@ -196,4 +196,13 @@ describe('readModelInfo', () => {
       reasons: true,
     });
   });
+
+  it('sends the bearer token to LM Studio /api/v0/models when configured', async () => {
+    const fetch = answer({ data: [{ id: 'gemma-3', type: 'vlm' }] });
+    const facts = await readModelInfo({ kind: 'lmstudio', modelName: 'gemma-3', apiKey: 'lm-token' }, fetch);
+    expect(facts).toEqual({ vision: true });
+    const [url, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(url).toBe('http://localhost:1234/api/v0/models');
+    expect(init.headers.authorization).toBe('Bearer lm-token');
+  });
 });

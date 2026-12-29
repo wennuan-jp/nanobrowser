@@ -50,7 +50,12 @@ export async function resolveModel(pair: LivePair | null): Promise<ResolvedModel
   // or silent server keeps what was found before.
   let { detectedContext, detectedLoaded } = found.model;
   if (found.provider.kind === 'ollama' || found.provider.kind === 'lmstudio') {
-    const spec = { kind: found.provider.kind, modelName: found.model.name, baseUrl: found.provider.baseUrl };
+    const spec = {
+      kind: found.provider.kind,
+      modelName: found.model.name,
+      apiKey: keys[found.provider.id],
+      baseUrl: found.provider.baseUrl,
+    };
     const fresh = await Promise.race([
       detectContext(spec),
       new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2_000)),

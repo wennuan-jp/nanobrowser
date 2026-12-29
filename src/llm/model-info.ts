@@ -142,7 +142,12 @@ export async function readModelInfo(
     }
     case 'lmstudio': {
       const root = (openAICompatibleBaseUrl(kind, spec.baseUrl) ?? '').replace(/\/v1$/, '');
-      const model = fromList(await get(`${root}/api/v0/models`));
+      const model = fromList(
+        await get(
+          `${root}/api/v0/models`,
+          spec.apiKey ? { headers: { authorization: `Bearer ${spec.apiKey}` } } : undefined,
+        ),
+      );
       record = model ? { type: model.type } : null;
       break;
     }

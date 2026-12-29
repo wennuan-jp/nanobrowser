@@ -299,14 +299,26 @@ function ModelSetup({ local }: { local: boolean }) {
         </Select>
       </SettingsRow>
       {local ? (
-        <SettingsRow label={t('models.baseUrl')}>
-          <Input
-            aria-label={t('models.baseUrl')}
-            className="w-72 max-w-full"
-            value={baseUrl}
-            onChange={e => setBaseUrl(e.target.value)}
-          />
-        </SettingsRow>
+        <>
+          <SettingsRow label={t('models.baseUrl')}>
+            <Input
+              aria-label={t('models.baseUrl')}
+              className="w-72 max-w-full"
+              value={baseUrl}
+              onChange={e => setBaseUrl(e.target.value)}
+            />
+          </SettingsRow>
+          {kind === 'lmstudio' ? (
+            <SettingsRow label={t('models.apiKeyOptional')}>
+              <KeyInput
+                label={t('models.apiKeyOptional')}
+                className="w-72 max-w-full"
+                value={apiKey}
+                onChange={setApiKey}
+              />
+            </SettingsRow>
+          ) : null}
+        </>
       ) : (
         <SettingsRow label={t('models.apiKey')}>
           <div className="flex flex-col gap-2">

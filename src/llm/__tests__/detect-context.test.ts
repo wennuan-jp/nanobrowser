@@ -47,6 +47,20 @@ describe('context detection', () => {
     });
   });
 
+  it('sends the bearer token to LM Studio when configured', async () => {
+    let authHeader: string | undefined;
+    const fetchFn = (async (url: string | URL, init?: RequestInit) => {
+      authHeader = new Headers(init?.headers).get('authorization') ?? undefined;
+      expect(new URL(String(url)).pathname).toBe('/api/v0/models');
+      return new Response(JSON.stringify({ data: [{ id: 'gemma-3', loaded_context_length: 8192 }] }), { status: 200 });
+    }) as typeof fetch;
+    expect(await detectContext({ kind: 'lmstudio', modelName: 'gemma-3', apiKey: 'lm-secret' }, fetchFn)).toEqual({
+      window: 8192,
+      loaded: true,
+    });
+    expect(authHeader).toBe('Bearer lm-secret');
+  });
+
   it('says nothing for an unreachable server or another kind', async () => {
     const down = (async () => {
       throw new TypeError('Failed to fetch');

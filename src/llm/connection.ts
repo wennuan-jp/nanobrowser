@@ -404,7 +404,7 @@ export interface DetectedContext {
  * model's window; any other number only lowers it.
  */
 export async function detectContext(
-  spec: Pick<ModelSpec, 'kind' | 'baseUrl' | 'modelName'>,
+  spec: Pick<ModelSpec, 'kind' | 'apiKey' | 'baseUrl' | 'modelName'>,
   fetchFn: typeof fetch = fetch,
 ): Promise<DetectedContext | undefined> {
   const root = (openAICompatibleBaseUrl(spec.kind, spec.baseUrl) ?? '').replace(/\/v1$/, '');
@@ -435,7 +435,10 @@ export async function detectContext(
     return window ? { window, loaded: false } : { loaded: false };
   }
   if (spec.kind === 'lmstudio') {
-    const models = await json(`${root}/api/v0/models`);
+    const models = await json(
+      `${root}/api/v0/models`,
+      spec.apiKey ? { headers: { authorization: `Bearer ${spec.apiKey}` } } : undefined,
+    );
     if (!models) return undefined;
     const model = (models.data as Array<{ id?: string; loaded_context_length?: number }> | undefined)?.find(
       m => m.id === spec.modelName,
